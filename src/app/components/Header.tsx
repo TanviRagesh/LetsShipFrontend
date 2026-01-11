@@ -1,0 +1,132 @@
+import { useState } from 'react';
+import { Truck, User, Menu, Globe, ShoppingBag } from 'lucide-react';
+
+interface HeaderProps {
+  onLogin?: () => void;
+  onBookOrder?: () => void;
+  onMyOrders?: () => void;
+  isAuthenticated?: boolean;
+}
+
+export function Header({ onLogin, onBookOrder, onMyOrders, isAuthenticated = false }: HeaderProps) {
+  const [language, setLanguage] = useState<'en' | 'hi'>('en');
+  const [showLangMenu, setShowLangMenu] = useState(false);
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg shadow-sm">
+      <div className="container mx-auto px-6">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+              <Truck className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl text-blue-900">
+                Let's Shyp
+              </h1>
+              <p className="text-xs text-gray-500">Fast & Reliable</p>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <nav className="hidden md:flex items-center gap-8">
+            <a href="#services" className="text-gray-700 hover:text-blue-600 transition-colors">
+              Services
+            </a>
+            <a href="#how-it-works" className="text-gray-700 hover:text-blue-600 transition-colors">
+              How It Works
+            </a>
+            <a href="#benefits" className="text-gray-700 hover:text-blue-600 transition-colors">
+              Benefits
+            </a>
+            <a href="#faq" className="text-gray-700 hover:text-blue-600 transition-colors">
+              FAQ
+            </a>
+          </nav>
+
+          {/* Actions */}
+          <div className="flex items-center gap-4">
+            {/* Language Switcher */}
+            <div className="relative">
+              <button
+                onClick={() => setShowLangMenu(!showLangMenu)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                <Globe className="w-5 h-5 text-gray-700" />
+                <span className="text-sm text-gray-700">{language === 'en' ? 'EN' : 'हिं'}</span>
+              </button>
+              
+              {showLangMenu && (
+                <div className="absolute top-full right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 py-2 min-w-[140px]">
+                  <button
+                    onClick={() => {
+                      setLanguage('en');
+                      setShowLangMenu(false);
+                    }}
+                    className={`w-full px-4 py-2 text-left hover:bg-gray-50 transition-colors ${
+                      language === 'en' ? 'text-blue-600 bg-blue-50' : 'text-gray-700'
+                    }`}
+                  >
+                    English
+                  </button>
+                  <button
+                    onClick={() => {
+                      setLanguage('hi');
+                      setShowLangMenu(false);
+                    }}
+                    className={`w-full px-4 py-2 text-left hover:bg-gray-50 transition-colors ${
+                      language === 'hi' ? 'text-blue-600 bg-blue-50' : 'text-gray-700'
+                    }`}
+                  >
+                    हिंदी (Hindi)
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* My Orders (if authenticated) */}
+            {isAuthenticated && (
+              <button
+                onClick={onMyOrders}
+                className="hidden md:flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors"
+              >
+                <ShoppingBag className="w-5 h-5" />
+                <span>My Orders</span>
+              </button>
+            )}
+
+            {/* Login/Profile */}
+            {!isAuthenticated ? (
+              <button
+                onClick={onLogin}
+                className="hidden md:flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors"
+              >
+                <User className="w-5 h-5" />
+                <span>Login</span>
+              </button>
+            ) : (
+              <button className="hidden md:flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors">
+                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <User className="w-5 h-5 text-white" />
+                </div>
+              </button>
+            )}
+
+            {/* Book Order */}
+            <button
+              onClick={onBookOrder}
+              className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-2.5 rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all shadow-md hover:shadow-lg"
+            >
+              Book Order
+            </button>
+
+            <button className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <Menu className="w-6 h-6 text-gray-700" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
