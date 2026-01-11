@@ -1,17 +1,44 @@
 import { useState } from 'react';
-import { Truck, User, Menu, Globe, ShoppingBag } from 'lucide-react';
+import { Truck, User, Menu, Globe, ShoppingBag, Home } from 'lucide-react';
 
 interface HeaderProps {
   onLogin?: () => void;
   onBookOrder?: () => void;
   onMyOrders?: () => void;
   onMyProfile?: () => void;
+  onBackToHome?: () => void;
   isAuthenticated?: boolean;
+  showBackButton?: boolean;
 }
 
-export function Header({ onLogin, onBookOrder, onMyOrders, onMyProfile, isAuthenticated = false }: HeaderProps) {
+export function Header({ onLogin, onBookOrder, onMyOrders, onMyProfile, onBackToHome, isAuthenticated = false, showBackButton = false }: HeaderProps) {
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const [showLangMenu, setShowLangMenu] = useState(false);
+  const [showExitDialog, setShowExitDialog] = useState(false);
+
+  const handleBackToHome = () => {
+    if (showBackButton) {
+      setShowExitDialog(true);
+    } else if (onBackToHome) {
+      onBackToHome();
+    }
+  };
+
+  const confirmExit = () => {
+    setShowExitDialog(false);
+    if (onBackToHome) {
+      onBackToHome();
+    }
+  };
+
+  const handleNavClick = (sectionId: string) => {
+    setTimeout(() => {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg shadow-sm">
@@ -32,18 +59,27 @@ export function Header({ onLogin, onBookOrder, onMyOrders, onMyProfile, isAuthen
 
           {/* Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#services" className="text-gray-700 hover:text-blue-600 transition-colors">
+            {showBackButton && (
+              <button 
+                onClick={handleBackToHome} 
+                className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors cursor-pointer font-medium"
+              >
+                <Home className="w-5 h-5" />
+                Back to Home
+              </button>
+            )}
+            <button onClick={() => handleNavClick('services')} className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
               Services
-            </a>
-            <a href="#how-it-works" className="text-gray-700 hover:text-blue-600 transition-colors">
+            </button>
+            <button onClick={() => handleNavClick('how-it-works')} className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
               How It Works
-            </a>
-            <a href="#benefits" className="text-gray-700 hover:text-blue-600 transition-colors">
+            </button>
+            <button onClick={() => handleNavClick('benefits')} className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
               Benefits
-            </a>
-            <a href="#faq" className="text-gray-700 hover:text-blue-600 transition-colors">
+            </button>
+            <button onClick={() => handleNavClick('faq')} className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
               FAQ
-            </a>
+            </button>
             {!isAuthenticated && (
               <button
                 onClick={onLogin}
@@ -140,6 +176,39 @@ export function Header({ onLogin, onBookOrder, onMyOrders, onMyProfile, isAuthen
           </div>
         </div>
       </div>
+
+      {/* Exit Confirmation Dialog */}
+      {showExitDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                <Home className="w-6 h-6 text-yellow-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900">Leave Booking?</h3>
+            </div>
+            
+            <p className="text-gray-600 mb-6">
+              Do you want to stop proceeding with your booking? Your progress will be lost.
+            </p>
+            
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowExitDialog(false)}
+                className="flex-1 px-6 py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmExit}
+                className="flex-1 px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium hover:from-blue-700 hover:to-blue-800 transition-all shadow-md"
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

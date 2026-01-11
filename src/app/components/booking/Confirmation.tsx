@@ -1,20 +1,46 @@
-import { useEffect } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { CheckCircle, MapPin, Package, Clock, Mail, Copy } from 'lucide-react';
 import { useBooking } from '../../context/BookingContext';
+import { EmailNotification } from '../EmailNotification';
 
 interface ConfirmationProps {
   onBookAnother: () => void;
+  onTrackOrder?: () => void;
 }
 
-export function Confirmation({ onBookAnother }: ConfirmationProps) {
-  const { bookingData, updateBookingData } = useBooking();
+export function Confirmation({ onBookAnother, onTrackOrder }: ConfirmationProps) {
+  const { bookingData, updateBookingData, addOrder, userProfile } = useBooking();
+  const [showEmailNotification, setShowEmailNotification] = useState(false);
 
   useEffect(() => {
     // Generate booking ID
     const bookingId = `SHYP${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     updateBookingData({ bookingId });
-  }, [updateBookingData]);
+    
+    // Add order to user's order history
+    const newOrder = {
+      id: bookingId,
+      status: 'processing' as const,
+      serviceType: bookingData.serviceType,
+      pickup: bookingData.pickupAddress,
+      drop: bookingData.dropAddress,
+      date: new Date().toISOString().split('T')[0],
+      time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      type: `${bookingData.serviceType === 'package' ? 'Package' : 'Vehicle'} - ${bookingData.packageSize?.toUpperCase() || bookingData.vehicleType?.toUpperCase() || 'STANDARD'}`,
+      price: bookingData.estimatedPrice || 0,
+      packageSize: bookingData.packageSize,
+      vehicleType: bookingData.vehicleType,
+      paymentMethod: 'Card',
+      deliveryInstructions: bookingData.deliveryInstructions,
+    };
+    
+    addOrder(newOrder);
+    
+    // Show email notification after booking is confirmed
+    setTimeout(() => {
+      setShowEmailNotification(true);
+    }, 1000);
+  }, [updateBookingData, bookingData, addOrder]);
 
   const copyBookingId = () => {
     if (bookingData.bookingId) {
@@ -27,35 +53,20 @@ export function Confirmation({ onBookAnother }: ConfirmationProps) {
       <div className="container mx-auto px-6">
         <div className="max-w-4xl mx-auto">
           {/* Success Animation */}
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-          >
-            <motion.div
-              className="w-32 h-32 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            >
+          <div className="text-center mb-12">
+            <div className="w-32 h-32 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-20 h-20 text-green-600" />
-            </motion.div>
+            </div>
             <h1 className="text-5xl mb-4 text-blue-900">
               Your Delivery is Confirmed!
             </h1>
             <p className="text-xl text-gray-600">
               We've received your booking and will notify you shortly
             </p>
-          </motion.div>
+          </div>
 
           {/* Booking Details */}
-          <motion.div
-            className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             {/* Left - Details */}
             <div className="bg-white rounded-3xl shadow-2xl p-8">
               <h2 className="text-2xl mb-6 text-blue-900">
@@ -203,21 +214,34 @@ export function Confirmation({ onBookAnother }: ConfirmationProps) {
                 </div>
 
                 <div className="flex gap-4">
-                  <button className="flex-1 border-2 border-blue-600 text-blue-600 py-4 rounded-xl hover:bg-blue-50 transition-colors">
+                  <button
+                    onClick={onTrackOrder}
+                    className="flex-1 border-2 border-blue-600 text-blue-600 py-4 rounded-xl hover:bg-blue-50 transition-colors font-medium"
+                  >
                     Track Order
                   </button>
                   <button
                     onClick={onBookAnother}
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg"
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg font-medium"
                   >
                     Book Another
                   </button>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
+
+      {/* Email Notification */}
+      {showEmailNotification && userProfile && (
+        <EmailNotification
+          type="booking"
+          email={userProfile.email}
+          bookingId={bookingData.bookingId}
+          onClose={() => setShowEmailNotification(false)}
+        />
+      )}
     </div>
   );
 }

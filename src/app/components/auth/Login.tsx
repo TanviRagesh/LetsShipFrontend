@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Lock, Truck } from 'lucide-react';
+import { EmailNotification } from '../EmailNotification';
 
 interface LoginProps {
   onLogin: () => void;
@@ -10,10 +11,18 @@ interface LoginProps {
 export function Login({ onLogin, onSwitchToRegister }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showEmailNotification, setShowEmailNotification] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin();
+    
+    // Show email notification
+    setShowEmailNotification(true);
+    
+    // Proceed to next screen after showing notification
+    setTimeout(() => {
+      onLogin();
+    }, 2000);
   };
 
   return (
@@ -134,6 +143,15 @@ export function Login({ onLogin, onSwitchToRegister }: LoginProps) {
           </div>
         </motion.div>
       </div>
+
+      {/* Email Notification */}
+      {showEmailNotification && (
+        <EmailNotification
+          type="login"
+          email={email}
+          onClose={() => setShowEmailNotification(false)}
+        />
+      )}
     </div>
   );
 }

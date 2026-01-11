@@ -79,7 +79,7 @@ export function PackageDetails({ onNext, onBack }: PackageDetailsProps) {
     bookingData.serviceType === 'package' ? packageSize !== null : vehicleType !== null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50 pt-8 pb-16">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50 pt-32 pb-16">
       <div className="container mx-auto px-6">
         <motion.div
           className="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl p-8"

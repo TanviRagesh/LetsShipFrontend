@@ -35,7 +35,7 @@ export function Payment({ onSuccess }: PaymentProps) {
   }, [processing, onSuccess]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50 flex items-center justify-center p-6 pt-32">
       <motion.div
         className="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8"
         initial={{ opacity: 0, scale: 0.9 }}

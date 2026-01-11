@@ -1,7 +1,11 @@
 import { motion } from 'motion/react';
 import { Package, Truck, MapPin, Shield, Clock, Bike } from 'lucide-react';
 
-export function Services() {
+interface ServicesProps {
+  onGetStarted?: () => void;
+}
+
+export function Services({ onGetStarted }: ServicesProps) {
   const services = [
     {
       title: 'Package Delivery',
@@ -97,7 +101,10 @@ export function Services() {
                   ))}
                 </div>
 
-                <button className={`w-full mt-6 bg-gradient-to-r ${service.gradient} text-white py-4 rounded-xl hover:shadow-lg transition-all transform hover:-translate-y-0.5`}>
+                <button
+                  onClick={onGetStarted}
+                  className={`w-full mt-6 bg-gradient-to-r ${service.gradient} text-white py-4 rounded-xl hover:shadow-lg transition-all transform hover:-translate-y-0.5 font-medium`}
+                >
                   Get Started
                 </button>
               </div>

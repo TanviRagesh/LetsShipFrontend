@@ -38,7 +38,7 @@ function AppContent() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string>('');
-  const { setCurrentStep, resetBooking } = useBooking();
+  const { setCurrentStep, resetBooking, orders } = useBooking();
 
   const handleStartBooking = () => {
     if (!isAuthenticated) {
@@ -180,7 +180,7 @@ function AppContent() {
         <main className="pt-20">
           <Hero onStartBooking={handleStartBooking} />
           <HowItWorks />
-          <Services />
+          <Services onGetStarted={handleStartBooking} />
           <Benefits />
           <FAQ />
         </main>
@@ -198,6 +198,8 @@ function AppContent() {
           onMyOrders={handleMyOrders}
           onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
+          showBackButton={true}
+          onBackToHome={handleBackToHome}
         />
         <StepIndicator />
         <PickupDrop
@@ -220,6 +222,8 @@ function AppContent() {
           onMyOrders={handleMyOrders}
           onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
+          showBackButton={true}
+          onBackToHome={handleBackToHome}
         />
         <StepIndicator />
         <PackageDetails
@@ -246,6 +250,8 @@ function AppContent() {
           onMyOrders={handleMyOrders}
           onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
+          showBackButton={true}
+          onBackToHome={handleBackToHome}
         />
         <StepIndicator />
         <PricingSummary
@@ -272,6 +278,8 @@ function AppContent() {
           onMyOrders={handleMyOrders}
           onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
+          showBackButton={true}
+          onBackToHome={handleBackToHome}
         />
         <StepIndicator />
         <Checkout
@@ -291,12 +299,24 @@ function AppContent() {
 
   if (currentScreen === 'payment') {
     return (
-      <Payment
-        onSuccess={() => {
-          setCurrentScreen('confirmation');
-          setCurrentStep(3);
-        }}
-      />
+      <>
+        <Header
+          onLogin={handleLoginClick}
+          onBookOrder={handleBookOrderClick}
+          onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
+          isAuthenticated={isAuthenticated}
+          showBackButton={true}
+          onBackToHome={handleBackToHome}
+        />
+        <StepIndicator />
+        <Payment
+          onSuccess={() => {
+            setCurrentScreen('confirmation');
+            setCurrentStep(3);
+          }}
+        />
+      </>
     );
   }
 
@@ -310,7 +330,13 @@ function AppContent() {
           onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
-        <Confirmation onBookAnother={handleBookAnother} />
+        <Confirmation
+          onBookAnother={handleBookAnother}
+          onTrackOrder={() => {
+            setCurrentScreen('order-tracking');
+            setSelectedOrderId(selectedOrderId || (orders && orders.length > 0 ? orders[0].id : ''));
+          }}
+        />
         <Footer />
       </>
     );

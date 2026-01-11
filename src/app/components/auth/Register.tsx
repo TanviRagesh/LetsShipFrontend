@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { User, Mail, Phone, Lock, Truck, MapPin, Building } from 'lucide-react';
+import { User, Mail, Phone, Lock, Truck, MapPin, Building, AlertCircle } from 'lucide-react';
 import { useBooking } from '../../context/BookingContext';
+import { isValidEmail, isValidPhone, isValidPassword, getEmailError, getPhoneError, getPasswordError, getNameError } from '../../utils/validation';
+import { EmailNotification } from '../EmailNotification';
 
 interface RegisterProps {
   onRegister: () => void;
@@ -10,6 +12,7 @@ interface RegisterProps {
 
 export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
   const { setUserProfile } = useBooking();
+  const [showEmailNotification, setShowEmailNotification] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -21,25 +24,88 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
     zipCode: '',
   });
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const validateField = (field: string, value: string): string | null => {
+    switch (field) {
+      case 'name':
+        return getNameError(value);
+      case 'email':
+        return getEmailError(value);
+      case 'phone':
+        return getPhoneError(value);
+      case 'password':
+        return getPasswordError(value);
+      default:
+        return null;
+    }
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    
+    // Real-time validation for touched fields
+    if (touched[field]) {
+      const error = validateField(field, value);
+      setErrors((prev) => ({
+        ...prev,
+        [field]: error || '',
+      }));
+    }
+  };
+
+  const handleBlur = (field: string) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    const error = validateField(field, formData[field as keyof typeof formData]);
+    setErrors((prev) => ({
+      ...prev,
+      [field]: error || '',
+    }));
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+    
+    // Only validate required fields
+    if (getNameError(formData.name)) newErrors.name = getNameError(formData.name) || '';
+    if (getEmailError(formData.email)) newErrors.email = getEmailError(formData.email) || '';
+    if (getPhoneError(formData.phone)) newErrors.phone = getPhoneError(formData.phone) || '';
+    if (getPasswordError(formData.password)) newErrors.password = getPasswordError(formData.password) || '';
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      console.log('Form validation failed:', errors);
+      return;
+    }
+    
+    // Clean phone number - remove leading 0
+    const cleanPhone = formData.phone.replace(/^0+/, '').replace(/\s|-/g, '');
     
     // Save user profile to context
     setUserProfile({
       name: formData.name,
       email: formData.email,
-      phone: formData.phone,
+      phone: cleanPhone,
       address: formData.address,
       city: formData.city,
       state: formData.state,
       zipCode: formData.zipCode,
     });
-    
-    onRegister();
-  };
 
-  const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    // Show email notification
+    setShowEmailNotification(true);
+    
+    // Proceed to next screen after showing notification
+    setTimeout(() => {
+      onRegister();
+    }, 2000);
   };
 
   return (
@@ -105,11 +171,20 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleChange('name', e.target.value)}
+                  onBlur={() => handleBlur('name')}
                   placeholder="Enter your full name"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                  className={`w-full pl-12 pr-4 py-3.5 rounded-xl border-2 focus:outline-none transition-colors ${
+                    errors.name && touched.name ? 'border-red-500 focus:border-red-600' : 'border-gray-200 focus:border-blue-600'
+                  }`}
                   required
                 />
               </div>
+              {errors.name && touched.name && (
+                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.name}
+                </div>
+              )}
             </div>
 
             <div>
@@ -122,28 +197,46 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleChange('email', e.target.value)}
+                  onBlur={() => handleBlur('email')}
                   placeholder="Enter your email"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                  className={`w-full pl-12 pr-4 py-3.5 rounded-xl border-2 focus:outline-none transition-colors ${
+                    errors.email && touched.email ? 'border-red-500 focus:border-red-600' : 'border-gray-200 focus:border-blue-600'
+                  }`}
                   required
                 />
               </div>
+              {errors.email && touched.email && (
+                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.email}
+                </div>
+              )}
             </div>
 
             <div>
               <label className="block text-sm mb-2 text-gray-700">
-                Phone Number
+                Phone Number (10 digits)
               </label>
               <div className="relative">
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                   type="tel"
                   value={formData.phone}
-                  onChange={(e) => handleChange('phone', e.target.value)}
-                  placeholder="Enter your phone number"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                  onChange={(e) => handleChange('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  onBlur={() => handleBlur('phone')}
+                  placeholder="Enter 10-digit phone number"
+                  className={`w-full pl-12 pr-4 py-3.5 rounded-xl border-2 focus:outline-none transition-colors ${
+                    errors.phone && touched.phone ? 'border-red-500 focus:border-red-600' : 'border-gray-200 focus:border-blue-600'
+                  }`}
                   required
                 />
               </div>
+              {errors.phone && touched.phone && (
+                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.phone}
+                </div>
+              )}
             </div>
 
             <div>
@@ -156,11 +249,23 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
                   type="password"
                   value={formData.password}
                   onChange={(e) => handleChange('password', e.target.value)}
+                  onBlur={() => handleBlur('password')}
                   placeholder="Create a password"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                  className={`w-full pl-12 pr-4 py-3.5 rounded-xl border-2 focus:outline-none transition-colors ${
+                    errors.password && touched.password ? 'border-red-500 focus:border-red-600' : 'border-gray-200 focus:border-blue-600'
+                  }`}
                   required
                 />
               </div>
+              {errors.password && touched.password && (
+                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.password}
+                </div>
+              )}
+              {!errors.password && formData.password && (
+                <p className="mt-2 text-xs text-green-600">✓ Password is strong</p>
+              )}
             </div>
 
             <div>
@@ -244,6 +349,15 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
           </div>
         </motion.div>
       </div>
+
+      {/* Email Notification */}
+      {showEmailNotification && (
+        <EmailNotification
+          type="registration"
+          email={formData.email}
+          onClose={() => setShowEmailNotification(false)}
+        />
+      )}
     </div>
   );
 }
