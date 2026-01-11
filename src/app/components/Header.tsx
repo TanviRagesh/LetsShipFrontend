@@ -5,10 +5,11 @@ interface HeaderProps {
   onLogin?: () => void;
   onBookOrder?: () => void;
   onMyOrders?: () => void;
+  onMyProfile?: () => void;
   isAuthenticated?: boolean;
 }
 
-export function Header({ onLogin, onBookOrder, onMyOrders, isAuthenticated = false }: HeaderProps) {
+export function Header({ onLogin, onBookOrder, onMyOrders, onMyProfile, isAuthenticated = false }: HeaderProps) {
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const [showLangMenu, setShowLangMenu] = useState(false);
 
@@ -43,6 +44,14 @@ export function Header({ onLogin, onBookOrder, onMyOrders, isAuthenticated = fal
             <a href="#faq" className="text-gray-700 hover:text-blue-600 transition-colors">
               FAQ
             </a>
+            {!isAuthenticated && (
+              <button
+                onClick={onLogin}
+                className="text-gray-700 hover:text-blue-600 transition-colors font-medium"
+              >
+                Login / Register
+              </button>
+            )}
           </nav>
 
           {/* Actions */}
@@ -106,10 +115,14 @@ export function Header({ onLogin, onBookOrder, onMyOrders, isAuthenticated = fal
                 <span>Login</span>
               </button>
             ) : (
-              <button className="hidden md:flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors">
+              <button
+                onClick={onMyProfile}
+                className="hidden md:flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors"
+              >
                 <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
                   <User className="w-5 h-5 text-white" />
                 </div>
+                <span>Profile</span>
               </button>
             )}
 

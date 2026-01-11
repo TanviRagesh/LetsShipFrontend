@@ -18,6 +18,7 @@ import { Payment } from './components/booking/Payment';
 import { Confirmation } from './components/booking/Confirmation';
 import { MyOrders } from './components/profile/MyOrders';
 import { OrderTracking } from './components/profile/OrderTracking';
+import { Profile } from './components/profile/Profile';
 
 type Screen =
   | 'home'
@@ -30,7 +31,8 @@ type Screen =
   | 'payment'
   | 'confirmation'
   | 'my-orders'
-  | 'order-tracking';
+  | 'order-tracking'
+  | 'profile';
 
 function AppContent() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
@@ -74,6 +76,10 @@ function AppContent() {
     setCurrentScreen('my-orders');
   };
 
+  const handleMyProfile = () => {
+    setCurrentScreen('profile');
+  };
+
   const handleViewOrder = (orderId: string) => {
     setSelectedOrderId(orderId);
     setCurrentScreen('order-tracking');
@@ -113,6 +119,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <MyOrders onViewOrder={handleViewOrder} onBackToHome={handleBackToHome} />
@@ -128,9 +135,33 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <OrderTracking orderId={selectedOrderId} onBack={() => setCurrentScreen('my-orders')} />
+        <Footer />
+      </>
+    );
+  }
+
+  if (currentScreen === 'profile') {
+    return (
+      <>
+        <Header
+          onLogin={handleLoginClick}
+          onBookOrder={handleBookOrderClick}
+          onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
+          isAuthenticated={isAuthenticated}
+        />
+        <Profile
+          onBackToHome={handleBackToHome}
+          onViewOrder={handleViewOrder}
+          onEditProfile={() => {
+            // Future: Add edit profile functionality
+            alert('Edit profile functionality coming soon!');
+          }}
+        />
         <Footer />
       </>
     );
@@ -143,6 +174,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <main className="pt-20">
@@ -164,6 +196,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <StepIndicator />
@@ -185,6 +218,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <StepIndicator />
@@ -210,6 +244,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <StepIndicator />
@@ -235,6 +270,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <StepIndicator />
@@ -271,6 +307,7 @@ function AppContent() {
           onLogin={handleLoginClick}
           onBookOrder={handleBookOrderClick}
           onMyOrders={handleMyOrders}
+          onMyProfile={handleMyProfile}
           isAuthenticated={isAuthenticated}
         />
         <Confirmation onBookAnother={handleBookAnother} />

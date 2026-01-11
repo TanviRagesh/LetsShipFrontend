@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { User, Mail, Phone, Lock, Truck } from 'lucide-react';
+import { User, Mail, Phone, Lock, Truck, MapPin, Building } from 'lucide-react';
+import { useBooking } from '../../context/BookingContext';
 
 interface RegisterProps {
   onRegister: () => void;
@@ -8,15 +9,32 @@ interface RegisterProps {
 }
 
 export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
+  const { setUserProfile } = useBooking();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: '',
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Save user profile to context
+    setUserProfile({
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      address: formData.address,
+      city: formData.city,
+      state: formData.state,
+      zipCode: formData.zipCode,
+    });
+    
     onRegister();
   };
 
@@ -143,6 +161,66 @@ export function Register({ onRegister, onSwitchToLogin }: RegisterProps) {
                   required
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm mb-2 text-gray-700">
+                Address
+              </label>
+              <div className="relative">
+                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="text"
+                  value={formData.address}
+                  onChange={(e) => handleChange('address', e.target.value)}
+                  placeholder="Enter your address"
+                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm mb-2 text-gray-700">
+                  City
+                </label>
+                <div className="relative">
+                  <Building className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <input
+                    type="text"
+                    value={formData.city}
+                    onChange={(e) => handleChange('city', e.target.value)}
+                    placeholder="City"
+                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm mb-2 text-gray-700">
+                  State
+                </label>
+                <input
+                  type="text"
+                  value={formData.state}
+                  onChange={(e) => handleChange('state', e.target.value)}
+                  placeholder="State"
+                  className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm mb-2 text-gray-700">
+                ZIP Code
+              </label>
+              <input
+                type="text"
+                value={formData.zipCode}
+                onChange={(e) => handleChange('zipCode', e.target.value)}
+                placeholder="Enter ZIP code"
+                className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-600 focus:outline-none transition-colors"
+              />
             </div>
 
             <button
