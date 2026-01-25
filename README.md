@@ -16,6 +16,16 @@ At each stage of the flow, users are gently reminded of Let’s Shyp’s service
 I have used Figma to design the layout and have hosted the frontend UI on Vercel.
 
 
+From a frontend perspective, I have implemented basic validations for mobile number, email, and password to improve data accuracy and user experience. Upon registration, login, and booking completion, the user is expected to receive an email notification. Currently, this is implemented statically, as backend development is still in progress; however, with EmailJS integration, this feature would work fully.
+
+To improve navigation and user control, I have added a navigation option to return to the homepage at any stage of the booking flow. If a user attempts to exit the booking process midway, a confirmation notification appears to ensure they are certain about stopping the booking process.
+
+At each stage of the flow, users are gently reminded of Let’s Shyp’s services. For example, during booking and payment, users are asked to provide contact details so they can be reached if needed, and they are informed about features such as live GPS tracking.
+
+The frontend UI has been developed using React, TypeScript, and Tailwind CSS, and the application is hosted on Vercel..
+
+
+
 
   ## Running the code
 
