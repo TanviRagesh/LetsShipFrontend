@@ -13,7 +13,7 @@ The overall theme and background are kept minimal yet visually appealing, ensuri
 
 At each stage of the flow, users are gently reminded of Let’s Shyp’s services. For example, during booking and payment, users are asked to provide contact details so they can be reached if needed, and they are informed about features like live GPS tracking.
 
-I have used Figma to design the layout and have hosted the frontend UI on Vercel.
+I have used Figma to design the layout .
 
 
 From a frontend perspective, I have implemented basic validations for mobile number, email, and password to improve data accuracy and user experience. Upon registration, login, and booking completion, the user is expected to receive an email notification. Currently, this is implemented statically, as backend development is still in progress; however, with EmailJS integration, this feature would work fully.
